@@ -343,8 +343,10 @@ const ROWS = [
   {
     // The page prints three setting keys that decide what may enter the window,
     // and the rule that keeps the promise honest: a body is replaced only after
-    // its flush is verified. Both halves are read, because a renamed key is as
-    // stale as a rule that quietly stopped holding.
+    // its flush is verified. The keys are read in the settings module. The rule
+    // is read where a stored result is actually replaced, because that is where
+    // it is enforced; the capture cap states the same rule in its own verb, so a
+    // row that quoted one wording would redden on an edit that keeps the rule.
     id: "context-caps",
     claim: "the caps cells name the settings that decide them, and the stub follows a verified flush",
     anchor: "rules what one tool result may cost the window",
@@ -352,47 +354,78 @@ const ROWS = [
     check(ctx) {
       const settings = join(ctx.source, "packages/core/src/lib/config/braid-settings.ts");
       const capture = join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers/toolresult-capture-cap.ts");
-      const settingsSrc = readText(settings);
-      const captureSrc = readText(capture);
-      if (settingsSrc === null || captureSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, settings)} or ${relativeTo(ctx.source, capture)}`);
+      const replacers = ["offload.ts", "context-emergency.ts"].map((name) =>
+        join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers", name),
+      );
+      const sources = new Map([settings, capture, ...replacers].map((file) => [file, readText(file)]));
+      const unreadable = [...sources].filter(([, src]) => src === null).map(([file]) => relativeTo(ctx.source, file));
+      if (unreadable.length) return unchecked(`cannot read ${unreadable.join(", ")}`);
       const keys = ["braid.context.toolResultSizeCap", "braid.context.staleToolResultOffload", "braid.context.contextEmergencyOffload"];
       const missing = [];
       for (const key of keys) {
-        if (!settingsSrc.includes(key)) missing.push(`${key} is not read in ${relativeTo(ctx.source, settings)}`);
+        if (!sources.get(settings).includes(key)) missing.push(`${key} is not read in ${relativeTo(ctx.source, settings)}`);
         if (!ctx.html.includes(key)) missing.push(`the page does not name ${key}`);
       }
-      // The rule is stated in prose, so the read strips the comment markers and
-      // the line wrapping a source file breaks it with rather than requiring one
-      // physical line.
-      const captureProse = captureSrc.replace(/\/\/\s*/g, " ").replace(/\s+/g, " ");
-      if (!/never stub without a verified flush/i.test(captureProse)) missing.push(`${relativeTo(ctx.source, capture)} no longer states the verified-flush rule`);
+      // The rule sits on the line that keeps the original body when the flush
+      // fails: the `continue` the catch reaches. Reading it there, rather than
+      // anywhere in the file, is what makes the row fail when that line goes and
+      // the prose describing it stays. Both verbs the tree uses for the
+      // replacement are accepted; the guard, not the verb, is the rule.
+      const rule = /never (?:stub|substitute) without a verified flush/i;
+      const keepsUnflushedResults = (src) => src.split("\n").some((line) => /\bcontinue\b/.test(line) && rule.test(line));
+      for (const file of replacers) {
+        if (!keepsUnflushedResults(sources.get(file))) {
+          missing.push(`${relativeTo(ctx.source, file)} no longer guards the replacement with a verified flush (no continue line states the rule)`);
+        }
+      }
+      // The capture cap is read for the stub it writes rather than for a phrase:
+      // the page promises a stub that names the file, and this is the line that
+      // puts the flush path in it.
+      if (!/flushed to disk: \$\{[A-Za-z_$][\w$]*\}/.test(sources.get(capture))) {
+        missing.push(`${relativeTo(ctx.source, capture)} no longer builds a stub that names the flush file`);
+      }
       if (!/stub that names the file/.test(ctx.html)) missing.push("the English cell does not say the stub names the file");
       if (!/заглушкой с именем файла/.test(ctx.html)) missing.push("the Russian cell does not say the stub names the file");
-      if (missing.length) return moved(`cap keys ${keys.join(", ")} in ${relativeTo(ctx.source, settings)}, a capture cap that stubs only after a verified flush`, missing.join("; "));
-      return ok(`${keys.length} cap keys read, and the verified-flush rule still holds`);
+      if (missing.length) return moved(`cap keys ${keys.join(", ")} in ${relativeTo(ctx.source, settings)}, and a verified flush in ${replacers.map((file) => relativeTo(ctx.source, file)).join(" and ")} before any stub`, missing.join("; "));
+      return ok(`${keys.length} cap keys read, and a verified flush precedes every stub in both handlers`);
     },
   },
   {
     // A shell-free call bounds what it hands back. The page names the parameter
     // that does it and what a shortened stream reports; the tool is read for
-    // those names, because a rename there leaves the sentence describing nothing.
+    // those names in the two files that spell them, because a rename in either
+    // leaves the sentence describing nothing.
     id: "run-output-cap",
     claim: "the run sentence names the tool's byte cap and what a truncated stream reports",
     anchor: "bounded at",
     section: "context",
     check(ctx) {
-      const file = join(ctx.source, "packages/core/src/extensions/core/run-tool/index.ts");
-      const src = readText(file);
-      if (src === null) return unchecked(`cannot read ${file}`);
+      const tool = join(ctx.source, "packages/core/src/extensions/core/run-tool/index.ts");
+      const stream = join(ctx.source, "packages/core/src/extensions/core/run-tool/run.ts");
+      const toolSrc = readText(tool);
+      const streamSrc = readText(stream);
+      if (toolSrc === null || streamSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, tool)} or ${relativeTo(ctx.source, stream)}`);
       const missing = [];
-      for (const name of ["argv", "max_output_bytes", "dropped_bytes"]) {
-        if (!src.includes(name)) missing.push(`${relativeTo(ctx.source, file)} no longer declares ${name}`);
+      for (const name of ["argv", "max_output_bytes"]) {
+        if (!toolSrc.includes(name)) missing.push(`${relativeTo(ctx.source, tool)} no longer declares ${name}`);
+      }
+      // The count a shortened stream reports is a number on the stream and a
+      // value in the note. The note is read first, and the field it interpolates
+      // is followed back to the stream type: a rename that moves both is not a
+      // failure, and a note reading a field the type no longer declares is.
+      const reported = toolSrc.match(/with \$\{[^{}]*stream\.([A-Za-z_$][\w$]*)[^{}]*\} omitted/);
+      if (!reported) {
+        missing.push(`${relativeTo(ctx.source, tool)} no longer prints the dropped byte count in a "with N omitted" line`);
+      } else if (!new RegExp(`\\b${reported[1]}\\s*:\\s*number`).test(streamSrc)) {
+        missing.push(`${relativeTo(ctx.source, stream)} no longer declares ${reported[1]} as a number on the stream`);
       }
       if (!ctx.html.includes("max_output_bytes")) missing.push("the page does not name max_output_bytes");
+      if (!/states the bytes it dropped/.test(ctx.html)) missing.push("the English cell does not say a truncated stream states the bytes it dropped");
+      if (!/называет выброшенные байты/.test(ctx.html)) missing.push("the Russian cell does not say a truncated stream states the bytes it dropped");
       if (!/keeps its head and its tail/.test(ctx.html)) missing.push("the English cell does not say a truncated stream keeps its head and tail");
       if (!/сохраняет начало и конец/.test(ctx.html)) missing.push("the Russian cell does not say a truncated stream keeps its head and tail");
-      if (missing.length) return moved(`${relativeTo(ctx.source, file)}: argv, max_output_bytes, dropped_bytes`, missing.join("; "));
-      return ok("argv, max_output_bytes and dropped_bytes, all three printed");
+      if (missing.length) return moved(`${relativeTo(ctx.source, tool)}: argv, max_output_bytes and a "with N omitted" line reporting a number on the stream; ${relativeTo(ctx.source, stream)}: that field declared as a number`, missing.join("; "));
+      return ok(`argv, max_output_bytes, and ${reported[1]} on both the truncation note and the stream type`);
     },
   },
   {
