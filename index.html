@@ -120,7 +120,13 @@ p + p{margin-top:.9em}
 .body{color:var(--ink-2);max-width:68ch}
 .body strong{color:var(--ink);font-weight:500}
 .small{font-size:.8125rem;line-height:1.55;color:var(--ink-3)}
-.mono{font-family:var(--mono);font-size:.8125rem;letter-spacing:.01em}
+/* A path or a setting name is an unbreakable token, and the longest one here is
+   wider than the column it sits in at phone widths. Its ancestors keep
+   min-width:0, so the token does not widen the column — it spills out of it, and
+   the spill reaches main. `anywhere` rather than `break-word`: break-word leaves
+   a box's intrinsic min-content width at the token's full length, so a grid track
+   sized from it stays wide; anywhere lets the column be as narrow as the viewport. */
+.mono{font-family:var(--mono);font-size:.8125rem;letter-spacing:.01em;overflow-wrap:anywhere}
 .mt{margin-top:clamp(1.6rem,3.2vw,2.7rem)}
 .mt-s{margin-top:1.15rem}
 
@@ -320,11 +326,16 @@ pre.shell .p{color:var(--accent)}
 pre.shell .k{color:var(--ink)}
 .files{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.4rem}
 .links{margin-top:2.1rem;border-top:1px solid var(--rule);padding-top:1rem;display:flex;flex-wrap:wrap;gap:.8rem 2.4rem}
+/* The hairline under a link is an underline rather than a border so the marker
+   stays on the text once the box grows to a 44px touch target: a border would sit
+   at the bottom of the padded box, far below the words it belongs to. */
 .links a{
-  font-family:var(--mono);font-size:.8125rem;text-decoration:none;
-  border-bottom:1px solid var(--rule);padding-bottom:.15rem;
+  font-family:var(--mono);font-size:.8125rem;
+  display:inline-flex;align-items:center;min-height:44px;
+  text-decoration:underline;text-decoration-color:var(--rule);
+  text-decoration-thickness:1px;text-underline-offset:.24em;
 }
-.links a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+.links a:hover{text-decoration-color:var(--accent);color:var(--accent)}
 
 /* ── Fixed chrome ────────────────────────────────────────────────────── */
 .progress{position:fixed;inset:0 0 auto;height:3px;z-index:50;background:transparent}
@@ -341,6 +352,7 @@ pre.shell .k{color:var(--ink)}
   position:fixed;left:clamp(14px,3vw,28px);bottom:clamp(12px,3vh,22px);z-index:40;
   font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--ink-3);
   border:1px solid var(--rule);background:var(--paper);padding:.3rem .6rem;
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
   opacity:0;pointer-events:none;transition:opacity .3s;
 }
 .totop.show{opacity:1;pointer-events:auto}
@@ -348,6 +360,7 @@ pre.shell .k{color:var(--ink)}
 .skip{
   position:absolute;left:-9999px;top:0;background:var(--paper);color:var(--ink);
   padding:.6rem 1rem;z-index:60;font-family:var(--mono);font-size:.8125rem;
+  display:inline-flex;align-items:center;min-height:44px;
 }
 .skip:focus{left:12px;top:12px}
 
@@ -356,6 +369,7 @@ pre.shell .k{color:var(--ink)}
   position:fixed;top:clamp(12px,2.5vh,20px);right:clamp(14px,3vw,28px);z-index:45;
   font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--ink-3);
   background:var(--paper);border:1px solid var(--rule);padding:.3rem .6rem;
+  display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
   transition:color .15s,border-color .15s;
 }
 .lang-btn:hover{color:var(--accent);border-color:var(--accent)}
