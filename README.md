@@ -2,7 +2,7 @@
 
 The deck, served at **https://kifirkin.github.io/**
 
-About [braid](https://github.com/kifirkin/pi-braid) — an orchestrator layer for pi.
+About [braid](https://github.com/kifirkin/pi-braid): a metacognitive extension suite for the pi coding agent.
 
 ## No figures about the codebase
 
@@ -43,8 +43,8 @@ any pull request. It clones pi-braid at its published branch and installs the pi
 package the install section names, so three of the gate's four inputs are there.
 The fourth is the build branch that carries the render gate, which no public
 clone has: that row reports unchecked, and the workflow turns exit `3` into a
-warning that names it instead of a red run nobody reads. A moved claim (exit
-`1`) and an unreadable page (exit `2`) fail the job.
+warning instead of a red run nobody reads. A moved claim (exit `1`) and an
+unreadable page (exit `2`) fail the job.
 
 CI reads pi-braid's published branch, not your checkout. A page updated ahead of
 that branch fails there until the tree is published, so run the gate locally
