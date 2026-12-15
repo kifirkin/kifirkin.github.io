@@ -1,8 +1,9 @@
 {
-  "name": "braid-deck",
+  "name": "kifirkin-site",
   "private": true,
-  "description": "The braid deck, and the check that reads its claims back from the repository they name.",
+  "description": "kifirkin.github.io: the root homepage and the Braid presentation, with the check that reads the presentation's claims.",
   "scripts": {
-    "check": "node check-facts.mjs"
+    "check": "node pi-braid/check-facts.mjs",
+    "check:pi-braid": "node pi-braid/check-facts.mjs"
   }
 }

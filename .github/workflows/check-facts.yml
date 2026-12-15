@@ -38,7 +38,7 @@ jobs:
           PI_CORE: ${{ runner.temp }}/pi-core/node_modules/@earendil-works/pi-coding-agent
         run: |
           status=0
-          node check-facts.mjs --source "$RUNNER_TEMP/pi-braid" || status=$?
+          node pi-braid/check-facts.mjs --source "$RUNNER_TEMP/pi-braid" || status=$?
           case "$status" in
             0) echo "every row checked and holds" ;;
             1) echo "::error::a claim moved, or the two languages disagree about the span count"; exit 1 ;;

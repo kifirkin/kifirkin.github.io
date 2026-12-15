@@ -10,7 +10,7 @@
 // A row whose source cannot be read is reported unchecked and is never counted as
 // a pass. Nothing here uses the network, and nothing writes.
 //
-//   node check-facts.mjs [--file index.html] [--source ../pi-braid]
+//   node check-facts.mjs [--file index.html] [--source ../../pi-braid]
 //                        [--pi <pi-core package dir>] [--contract <deck-gate.mjs>]
 //
 // Exit 0 every row checked and holds; 1 a claim moved; 2 the page is unreadable;
@@ -43,16 +43,17 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  return "usage: node check-facts.mjs [--file index.html] [--source ../pi-braid] [--pi <pi-core package dir>] [--contract <deck-gate.mjs>]";
+  return "usage: node check-facts.mjs [--file index.html] [--source ../../pi-braid] [--pi <pi-core package dir>] [--contract <deck-gate.mjs>]";
 }
 
-// The checkout is a sibling by default because that is where a reader of this
-// page keeps it; the environment variable is for a machine that keeps it
-// elsewhere. Neither is a guess the gate can hide: a missing checkout fails.
+// The checkout is a sibling of the site repository by default because that is
+// where a reader of this page keeps it; the environment variable is for a
+// machine that keeps it elsewhere. Neither is a guess the gate can hide: a
+// missing checkout fails.
 function findSource(opts) {
   if (opts.source) return resolve(opts.source);
   if (process.env.BRAID_SOURCE) return resolve(process.env.BRAID_SOURCE);
-  return resolve(HERE, "..", "pi-braid");
+  return resolve(HERE, "..", "..", "pi-braid");
 }
 
 // pi's own resolver is the instrument for a settings path: a path is correct
