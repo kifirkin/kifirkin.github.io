@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="a0lite-braid: the braid agent on a0lite. Memory, journal, scratchpad, workers, timers, the seat and skills as an a0lite plugin, plus the braid CLI.">
+<title>a0lite-braid — braid on a0lite</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --canvas:#FAF9F6;
+  --paper-2:#F1EEE5;
+  --ink:#1B1916;
+  --ink-2:#57524A;
+  --ink-3:#625C52;
+  --rule:#DCD7CB;
+  --accent:#A6330D;
+  --on-accent:#FFFFFF;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --canvas:#161513;
+    --paper-2:#1F1D19;
+    --ink:#F2EFE7;
+    --ink-2:#BDB6A8;
+    --ink-3:#A8A193;
+    --rule:#38342C;
+    --accent:#F2976E;
+    --on-accent:#161513;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd,pre{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+::selection{background:var(--accent);color:var(--on-accent)}
+code{font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
+pre{
+  max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  font-family:var(--mono);font-size:14px;line-height:1.7;
+}
+.shell{width:100%;max-width:1120px;margin-inline:auto;padding-inline:24px;min-width:0}
+.shell *{min-width:0}
+@media (min-width:768px){.shell{padding-inline:32px}}
+@media (min-width:1024px){.shell{padding-inline:48px}}
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:100;
+  background:var(--canvas);color:var(--ink);border:1px solid var(--rule);
+  padding:12px 16px;font-family:var(--mono);font-size:14px;
+  display:inline-flex;align-items:center;min-height:44px;
+}
+.skip:focus{left:16px;top:16px}
+
+/* Masthead */
+.masthead{position:sticky;top:0;z-index:20;background:var(--canvas);border-bottom:1px solid var(--rule)}
+.masthead-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding-block:4px}
+.brand{
+  font-family:var(--mono);font-size:14px;letter-spacing:1px;color:var(--ink);
+  text-decoration:none;display:inline-flex;align-items:center;min-height:44px;
+}
+.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;flex:none}
+.nav{display:flex;flex-wrap:wrap;gap:0 20px}
+.nav a{
+  font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--ink-2);
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;
+}
+.nav a:hover{color:var(--accent)}
+@media (max-width:720px){.masthead{position:static}.nav{gap:0 16px}}
+
+/* Hero */
+.hero{padding-block:56px 40px}
+.hero-grid{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  gap:40px;align-items:end;
+}
+.eyebrow{
+  display:flex;align-items:baseline;gap:12px;
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  letter-spacing:2px;text-transform:uppercase;color:var(--ink-3);
+}
+.eyebrow span{color:var(--accent)}
+.eyebrow::after{content:"";flex:1;height:1px;background:var(--rule);min-width:24px}
+h1{
+  margin-top:16px;font-family:var(--serif);font-weight:600;
+  font-size:60px;line-height:1;letter-spacing:-1.5px;overflow-wrap:anywhere;
+}
+.hero-sentence{
+  margin-top:24px;max-width:37rem;font-size:18px;line-height:1.55;
+  color:var(--ink-2);text-wrap:pretty;
+}
+.hero-sentence strong{color:var(--ink);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:2px;
+  font-family:var(--mono);font-size:14px;color:var(--ink);text-decoration:none;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.06);color:var(--on-accent)}
+
+.specimen{border:1px solid var(--rule);background:var(--paper-2);min-width:0}
+.specimen-head,.specimen-foot{
+  font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ink-3);padding:12px 16px;display:flex;align-items:center;gap:8px;
+}
+.specimen-head{border-bottom:1px solid var(--rule)}
+.specimen-head::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.specimen pre{padding:16px;color:var(--ink-2)}
+.specimen .prompt{color:var(--accent);user-select:none}
+.specimen-foot{border-top:1px solid var(--rule);text-transform:none;letter-spacing:0;line-height:1.5}
+.specimen-foot code,.footer-in code{font-size:12px}
+
+/* Sections */
+.band{border-top:1px solid var(--rule);padding-block:64px}
+.sec-head{max-width:48rem}
+h2{
+  margin-top:16px;font-family:var(--serif);font-weight:600;
+  font-size:36px;line-height:1.1;letter-spacing:-1px;text-wrap:balance;
+}
+.lede{margin-top:16px;max-width:62ch;font-size:18px;line-height:1.6;color:var(--ink-2);text-wrap:pretty}
+.body-text{margin-top:16px;max-width:66ch;color:var(--ink-2);line-height:1.65;text-wrap:pretty}
+.small{font-size:14px;line-height:1.6;color:var(--ink-3)}
+.body-text code,.lede code,.piece-desc code,.flow-step code,.status-cell code,.small code{
+  background:var(--paper-2);border:1px solid var(--rule);border-radius:2px;padding:0 4px;color:var(--ink);
+}
+
+/* What */
+.split{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:40px;margin-top:32px;align-items:start;
+}
+.split h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25}
+.split p{margin-top:8px;color:var(--ink-2);line-height:1.65}
+.tree{border-top:1px solid var(--rule)}
+.tree-row{
+  display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);
+  gap:8px 16px;padding:12px 0;border-bottom:1px solid var(--rule);align-items:baseline;
+}
+.tree-row dt{font-family:var(--mono);font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.tree-row dd{font-size:14px;color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere}
+@media (max-width:760px){
+  .split{grid-template-columns:minmax(0,1fr);gap:24px}
+  .tree-row{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+
+/* Pieces */
+.piece-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px 32px;margin-top:36px;
+}
+.piece{border-top:2px solid var(--ink);padding-top:16px;min-width:0}
+.piece-no{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;color:var(--accent)}
+.piece h3{margin-top:8px;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25}
+.piece-path{margin-top:4px;font-family:var(--mono);font-size:14px;line-height:1.6;color:var(--ink-3);overflow-wrap:anywhere}
+.piece-path code{font-size:14px;background:transparent;border:0;padding:0;color:inherit}
+.piece-desc{margin-top:8px;font-size:14px;line-height:1.65;color:var(--ink-2);text-wrap:pretty}
+@media (max-width:760px){.piece-grid{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+/* Skills */
+.skills-box{
+  margin-top:36px;border:1px solid var(--rule);background:var(--paper-2);
+  padding:24px;
+}
+.skills-box h3{font-family:var(--serif);font-size:20px;font-weight:600}
+.skills-box > p{margin-top:8px;color:var(--ink-2);max-width:64ch;font-size:14px;line-height:1.65}
+.skill-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.skill-group h4{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips li{
+  font-family:var(--mono);font-size:14px;line-height:1.4;
+  border:1px solid var(--rule);background:var(--canvas);
+  padding:4px 8px;overflow-wrap:anywhere;max-width:100%;
+}
+.chips code{font-size:14px;background:transparent;border:0;padding:0}
+@media (max-width:860px){.skill-groups{grid-template-columns:minmax(0,1fr);gap:20px}}
+@media (max-width:480px){.skills-box{padding:16px}}
+
+/* Flow */
+.flow{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:36px;
+}
+.flow-step{background:var(--canvas);padding:20px;min-width:0}
+.flow-step .n{display:block;font-family:var(--mono);font-size:12px;letter-spacing:1.5px;color:var(--accent);margin-bottom:12px}
+.flow-step h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25}
+.flow-step p{margin-top:8px;color:var(--ink-2);font-size:14px;line-height:1.65;text-wrap:pretty}
+@media (max-width:960px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.flow{grid-template-columns:minmax(0,1fr)}}
+
+/* Install */
+.install-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px;margin-top:36px}
+.install-card{border-top:2px solid var(--ink);padding-top:16px;min-width:0}
+.install-card h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25}
+.install-card > p{margin-top:8px;color:var(--ink-2);font-size:14px;line-height:1.65}
+pre.code{
+  margin-top:16px;background:var(--paper-2);border:1px solid var(--rule);
+  border-left:3px solid var(--accent);padding:16px;color:var(--ink);
+  max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+pre.code .c{color:var(--ink-3)}
+pre.code .p{color:var(--accent)}
+@media (max-width:760px){.install-grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* Status */
+.status-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:36px;
+}
+.status-cell{background:var(--canvas);padding:20px;min-width:0}
+.status-cell h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.25}
+.status-cell p{margin-top:8px;color:var(--ink-2);font-size:14px;line-height:1.65;text-wrap:pretty}
+@media (max-width:860px){.status-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Links and footer */
+.link-list{margin-top:32px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:0 28px}
+.link-list a{
+  display:inline-flex;align-items:center;min-height:44px;
+  font-family:var(--mono);font-size:14px;overflow-wrap:anywhere;
+  text-decoration-color:var(--rule);text-underline-offset:4px;
+}
+.link-list a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+footer{border-top:1px solid var(--rule);padding-block:24px 40px}
+.footer-in{
+  display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;
+  font-family:var(--mono);font-size:12px;color:var(--ink-3);line-height:1.6;
+}
+.footer-in a{color:var(--ink-2)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  h1{font-size:48px}
+  h2{font-size:32px}
+  .band{padding-block:48px}
+}
+@media (max-width:420px){
+  h1{font-size:36px;letter-spacing:-1px}
+  h2{font-size:30px}
+  .actions .btn{flex:1 1 100%}
+  .hero{padding-block:40px 32px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="shell masthead-in">
+    <a class="brand" href="#top">a0lite-braid</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#what">What</a>
+      <a href="#pieces">Pieces</a>
+      <a href="#seat">Seat</a>
+      <a href="#install">Install</a>
+      <a href="#status">Status</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="shell">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow"><span>a0lite</span> plugin + CLI</p>
+        <h1 id="hero-title">a0lite-braid</h1>
+        <p class="hero-sentence">The braid agent on a0lite: <strong>memory, journal, scratchpad, workers, timers, the seat and skills</strong> as an a0lite plugin, plus the <strong>braid CLI</strong> the agent calls through its terminal.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/kifirkin/a0lite-braid">GitHub repository</a>
+          <a class="btn" href="https://github.com/kifirkin/a0lite-braid/blob/main/README.md">README</a>
+          <a class="btn" href="https://github.com/kifirkin/a0lite-braid/blob/main/docs/DESIGN.md">Design</a>
+        </div>
+      </div>
+      <aside class="specimen" aria-label="Example braid CLI commands">
+        <p class="specimen-head">terminal</p>
+        <pre><span class="prompt">$</span> braid memory search "office wifi"
+<span class="prompt">$</span> braid journal add "chose JSONL"
+<span class="prompt">$</span> braid timer set 60 "check the log"
+<span class="prompt">$</span> braid seat status</pre>
+        <p class="specimen-foot">State is JSON and JSONL under <code>$A0LITE_HOME/braid/</code>.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="what" aria-labelledby="what-title">
+  <div class="shell">
+    <header class="sec-head">
+      <p class="eyebrow"><span>01</span> What it is</p>
+      <h2 id="what-title">Braid rebuilt on a0lite’s extension system</h2>
+      <p class="lede">A plugin that adds prompt sections and skills to a0lite, and a CLI the agent reaches through its terminal. No extra tool class, no daemon, state kept as plain files under one advisory lock.</p>
+    </header>
+    <div class="split">
+      <div>
+        <h3>Plugin and CLI, one record</h3>
+        <p>The plugin injects the scratchpad and the best heuristics at boot, names the CLI in the braid section, and tells a worker session which brief it is on.</p>
+        <p><code>braid/store.py</code> holds the lock and home resolver; <code>braid/launch.py</code> starts a0lite for workers and the seat.</p>
+      </div>
+      <dl class="tree" aria-label="Repository layout">
+        <div class="tree-row"><dt>.a0lite/plugins/braid/braid/</dt><dd>the plugin: manifest, hook extensions, prompt, skills</dd></div>
+        <div class="tree-row"><dt>braid/</dt><dd>the Python package behind the CLI</dd></div>
+        <div class="tree-row"><dt>bin/braid.py</dt><dd>launcher that runs from any directory</dd></div>
+        <div class="tree-row"><dt>scripts/install.py</dt><dd>links the plugin into a0lite’s global config root</dd></div>
+        <div class="tree-row"><dt>docs/</dt><dd>design notes and dated records</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pieces" aria-labelledby="pieces-title">
+  <div class="shell">
+    <header class="sec-head">
+      <p class="eyebrow"><span>02</span> The pieces</p>
+      <h2 id="pieces-title">Plugin payload, CLI, and the stores they share</h2>
+      <p class="lede">One entry point, <code>braid/cli.py</code>, dispatches to one module per group. Each group mutates its own file under <code>$A0LITE_HOME/braid/</code>.</p>
+    </header>
+
+    <div class="piece-grid">
+
+      <article class="piece">
+        <p class="piece-no">01</p>
+        <h3>Plugin payload</h3>
+        <p class="piece-path"><code>.a0lite/plugins/braid/braid/</code></p>
+        <p class="piece-desc">a0lite loads the manifest <code>.a0lite/plugins/braid/braid/plugin.json</code>, the prompt <code>.a0lite/plugins/braid/braid/prompts/braid.md</code>, the hooks under <code>.a0lite/plugins/braid/braid/extensions/</code> and the skills. Extensions register at import and never rewrite the core.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">02</p>
+        <h3>Braid CLI</h3>
+        <p class="piece-path"><code>braid &lt;group&gt; &lt;verb&gt;</code></p>
+        <p class="piece-desc">Modules: <code>braid/memory.py</code>, <code>braid/journal.py</code>, <code>braid/scratchpad.py</code>, <code>braid/workers.py</code>, <code>braid/worktrees.py</code>, <code>braid/timer.py</code>, <code>braid/seat.py</code>. <code>bin/braid.py</code> runs uninstalled; <code>pip install -e .</code> puts <code>braid</code> on PATH.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">03</p>
+        <h3>Memory</h3>
+        <p class="piece-path"><code>braid memory add|search|list|forget</code></p>
+        <p class="piece-desc">Typed entries (<code>semantic</code>, <code>episodic</code>, <code>heuristic</code>) in <code>$A0LITE_HOME/braid/memory/entries.jsonl</code>. The memory hook injects only ranked heuristics; the rest is one search away.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">04</p>
+        <h3>Journal</h3>
+        <p class="piece-path"><code>braid journal add|list|search|show|rm</code></p>
+        <p class="piece-desc">One JSONL file per day under <code>$A0LITE_HOME/braid/journal/</code>. <code>add</code> is the default verb; <code>show</code> and <code>rm</code> take an id or unique prefix.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">05</p>
+        <h3>Scratchpad</h3>
+        <p class="piece-path"><code>braid scratchpad get|set|add</code></p>
+        <p class="piece-desc">The state of the task in <code>$A0LITE_HOME/braid/scratchpad.json</code>. Injected as a prompt section when non-empty; a long pad keeps its newest part.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">06</p>
+        <h3>Workers and worktrees</h3>
+        <p class="piece-path"><code>braid workers start|list|check|close</code></p>
+        <p class="piece-desc">A worker is a detached a0lite run for a brief. <code>--worktree</code> gives it a git tree of its own; <code>braid worktrees create|list|remove</code> manages those trees. Registry: <code>$A0LITE_HOME/braid/workers.json</code>.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">07</p>
+        <h3>Timers</h3>
+        <p class="piece-path"><code>braid timer set|list|cancel|due|fire</code></p>
+        <p class="piece-desc">Durable wake-ups in <code>$A0LITE_HOME/braid/timers.json</code>. <code>due --json</code> does not mutate; <code>fire</code> stamps once and refuses a second time.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">08</p>
+        <h3>Seat</h3>
+        <p class="piece-path"><code>braid seat start|run|status|stop|say|transcript</code></p>
+        <p class="piece-desc">One resident a0lite session under a pty, woken on timers. <code>say</code> sends now or queues; <code>transcript</code> prints the live conversation. State in <code>$A0LITE_HOME/braid/seat.json</code>.</p>
+      </article>
+
+      <article class="piece">
+        <p class="piece-no">09</p>
+        <h3>Skills</h3>
+        <p class="piece-path"><code>.a0lite/plugins/braid/braid/skills/</code></p>
+        <p class="piece-desc">Procedures a0lite lists in its catalog and the agent reads on demand. Each directory holds a <code>SKILL.md</code> with name, description and triggers.</p>
+      </article>
+
+    </div>
+
+    <div class="skills-box" aria-label="Skill directories">
+      <h3>The library</h3>
+      <p>Each chip is one skill directory under <code>.a0lite/plugins/braid/braid/</code>, grouped by job.</p>
+      <div class="skill-groups">
+        <div class="skill-group">
+          <h4>Reason</h4>
+          <ul class="chips">
+            <li><code>skills/research/</code></li>
+            <li><code>skills/probe-evaluation/</code></li>
+            <li><code>skills/meta-improvement/</code></li>
+            <li><code>skills/skill-authoring/</code></li>
+            <li><code>skills/skill-usage/</code></li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h4>Build</h4>
+          <ul class="chips">
+            <li><code>skills/software-engineer/</code></li>
+            <li><code>skills/code-refactoring/</code></li>
+            <li><code>skills/documentation/</code></li>
+            <li><code>skills/dox/</code></li>
+            <li><code>skills/agent-testing/</code></li>
+            <li><code>skills/healthcheck/</code></li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h4>Coordinate</h4>
+          <ul class="chips">
+            <li><code>skills/subagent-orchestration/</code></li>
+            <li><code>skills/subagent-verification/</code></li>
+            <li><code>skills/placement-discipline/</code></li>
+            <li><code>skills/tone-quality/</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="seat" aria-labelledby="seat-title">
+  <div class="shell">
+    <header class="sec-head">
+      <p class="eyebrow"><span>03</span> How the seat works</p>
+      <h2 id="seat-title">One resident session, kept awake</h2>
+      <p class="lede">A supervisor runs a0lite under a pty, finds its session socket, and resumes the same chat when the child exits.</p>
+    </header>
+    <div class="flow">
+      <article class="flow-step">
+        <span class="n">01 / start</span>
+        <h3>Launch</h3>
+        <p><code>braid seat start --project &lt;dir&gt;</code> waits for the session socket. It trusts only the folders the session needs in <code>trust.json</code>.</p>
+      </article>
+      <article class="flow-step">
+        <span class="n">02 / session</span>
+        <h3>Hold</h3>
+        <p>a0lite runs under the pty; output drains to <code>seat.log</code> so a full terminal never blocks the child.</p>
+      </article>
+      <article class="flow-step">
+        <span class="n">03 / wake</span>
+        <h3>Deliver</h3>
+        <p>Each due timer is sent into the session as a message, then stamped fired. A missed message leaves it due.</p>
+      </article>
+      <article class="flow-step">
+        <span class="n">04 / record</span>
+        <h3>Resume</h3>
+        <p>On exit the supervisor resumes the chat with backoff. Events append to <code>seat-events.jsonl</code>; <code>status</code> reads the rest.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="install" aria-labelledby="install-title">
+  <div class="shell">
+    <header class="sec-head">
+      <p class="eyebrow"><span>04</span> Quickstart and install</p>
+      <h2 id="install-title">A checkout, a link, and a command</h2>
+      <p class="lede">Standard library only. Needs an a0lite installation or checkout. Point <code>PYTHONPATH</code> at the folder holding the <code>a0lite/</code> package.</p>
+    </header>
+    <div class="install-grid">
+      <article class="install-card">
+        <h3>Run from the checkout</h3>
+        <p>The plugin applies when this checkout is the working directory and is trusted.</p>
+        <pre class="code"><span class="p">$</span> A0LITE_HOME=/tmp/a0lite-home PYTHONPATH=/path/to/a0lite \
+    python3 -m a0lite --isolated message "say hi"</pre>
+      </article>
+      <article class="install-card">
+        <h3>Install for every project</h3>
+        <p>One symlink into a0lite’s global config root; the installer refuses to replace a path it did not create.</p>
+        <pre class="code"><span class="p">$</span> git clone https://github.com/kifirkin/a0lite-braid.git
+<span class="p">$</span> cd a0lite-braid
+<span class="p">$</span> python3 scripts/install.py</pre>
+      </article>
+      <article class="install-card">
+        <h3>Call the CLI</h3>
+        <p>Works from any directory without an install, or install it to put <code>braid</code> on PATH.</p>
+        <pre class="code"><span class="p">$</span> python3 bin/braid.py --help
+<span class="p">$</span> pip install -e .
+<span class="p">$</span> braid --help</pre>
+      </article>
+      <article class="install-card">
+        <h3>Seat and timers</h3>
+        <p>Keep a chat resident and wake it when a timer comes due.</p>
+        <pre class="code"><span class="p">$</span> braid seat start --project /path/to/project
+<span class="p">$</span> braid timer set 60 "check the log" --tag deploy
+<span class="p">$</span> braid seat say "check the journal"
+<span class="p">$</span> braid seat stop</pre>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="status" aria-labelledby="status-title">
+  <div class="shell">
+    <header class="sec-head">
+      <p class="eyebrow"><span>05</span> Current status</p>
+      <h2 id="status-title">Early-stage software, audited in the open</h2>
+    </header>
+    <div class="status-grid">
+      <article class="status-cell">
+        <h3>Works</h3>
+        <p>The plugin loads from this checkout and, after install, from any project. CLI groups run against a temporary <code>A0LITE_HOME</code>; a live-model trial is recorded in <code>docs/LIVE-TRIAL-2026-12-15.md</code>.</p>
+      </article>
+      <article class="status-cell">
+        <h3>Moving</h3>
+        <p>Expect change. <code>docs/AUDIT-2026-12-15.md</code> records findings from an earlier revision; the seat and timers landed after it and are the newest surface. Console and Telegram are not in this port.</p>
+      </article>
+      <article class="status-cell">
+        <h3>Records</h3>
+        <p>Design: <code>docs/DESIGN.md</code>. Prompt cost: <code>docs/PROMPT-SIZE.md</code>. Skills review: <code>docs/SKILLS-AUDIT-2026-12-14.md</code>. Boot smoke: <code>docs/SMOKE-2026-12-14.md</code>.</p>
+      </article>
+    </div>
+    <div class="link-list" aria-label="Repository and documentation links">
+      <a href="https://github.com/kifirkin/a0lite-braid">GitHub repository</a>
+      <a href="https://github.com/kifirkin/a0lite-braid/blob/main/README.md">README.md</a>
+      <a href="https://github.com/kifirkin/a0lite-braid/blob/main/docs/DESIGN.md">docs/DESIGN.md</a>
+      <a href="https://github.com/kifirkin/a0lite-braid/blob/main/docs/AUDIT-2026-12-15.md">docs/AUDIT-2026-12-15.md</a>
+      <a href="https://github.com/kifirkin/a0lite-braid/blob/main/docs/LIVE-TRIAL-2026-12-15.md">docs/LIVE-TRIAL-2026-12-15.md</a>
+      <a href="https://github.com/kifirkin/a0lite-braid/blob/main/docs/PROMPT-SIZE.md">docs/PROMPT-SIZE.md</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="shell footer-in">
+    <p>a0lite-braid — the braid agent on a0lite.</p>
+    <p>Names checked by <code>check-facts.mjs</code>; no versions or tallies.</p>
+  </div>
+</footer>
+
+</body>
+</html>

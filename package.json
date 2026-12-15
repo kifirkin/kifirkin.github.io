@@ -1,9 +1,10 @@
 {
   "name": "kifirkin-site",
   "private": true,
-  "description": "kifirkin.github.io: the root homepage and the Braid presentation, with the check that reads the presentation's claims.",
+  "description": "kifirkin.github.io: the root homepage and the project presentations, with the checks that read each presentation's claims.",
   "scripts": {
-    "check": "node pi-braid/check-facts.mjs",
-    "check:pi-braid": "node pi-braid/check-facts.mjs"
+    "check": "node pi-braid/check-facts.mjs && node a0lite-braid/check-facts.mjs",
+    "check:pi-braid": "node pi-braid/check-facts.mjs",
+    "check:a0lite-braid": "node a0lite-braid/check-facts.mjs"
   }
 }

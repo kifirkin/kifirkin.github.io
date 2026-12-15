@@ -15,8 +15,10 @@ jobs:
       # The page's claims are decided in another repository, so the gate needs a
       # copy beside the page. A shallow clone is enough: every row reads a file,
       # never history.
-      - name: Clone the repository the claims name
-        run: git clone --depth 1 https://github.com/kifirkin/pi-braid.git "$RUNNER_TEMP/pi-braid"
+      - name: Clone the repositories the claims name
+        run: |
+          git clone --depth 1 https://github.com/kifirkin/pi-braid.git "$RUNNER_TEMP/pi-braid"
+          git clone --depth 1 https://github.com/kifirkin/a0lite-braid.git "$RUNNER_TEMP/a0lite-braid"
 
       - uses: actions/setup-node@v4
         with:
@@ -44,5 +46,16 @@ jobs:
             1) echo "::error::a claim moved, or the two languages disagree about the span count"; exit 1 ;;
             2) echo "::error::the page cannot be read"; exit 2 ;;
             3) echo "::warning::a row could not be read in this clone: the run above names it, and README says what it needs" ;;
+            *) echo "::error::unexpected exit $status"; exit "$status" ;;
+          esac
+      - name: a0lite-braid facts gate
+        run: |
+          status=0
+          node a0lite-braid/check-facts.mjs --source "$RUNNER_TEMP/a0lite-braid" || status=$?
+          case "$status" in
+            0) echo "every name checked and holds" ;;
+            1) echo "::error::a name moved"; exit 1 ;;
+            2) echo "::error::the page or source cannot be read"; exit 2 ;;
+            3) echo "::warning::a name could not be checked: the run above names it" ;;
             *) echo "::error::unexpected exit $status"; exit "$status" ;;
           esac
