@@ -141,7 +141,7 @@ const ROWS = [
     anchor: "Venice models through the",
     section: "suite",
     check(ctx) {
-      const file = join(ctx.source, "packages/providers/ring-lifecycle.ts");
+      const file = join(ctx.source, "packages/providers/ring-lifecycle-registry.ts");
       const src = readText(file);
       if (src === null) return unchecked(`cannot read ${file}`);
       const match = src.match(/export const AGENT_ZERO_ID: ProviderId = "([^"]+)"/);
@@ -186,7 +186,7 @@ const ROWS = [
     anchor: "reads the semantic store",
     section: "memory",
     check(ctx) {
-      const file = join(ctx.source, "packages/core/src/extensions/memory/memory-agent-bridge/memory-tool.ts");
+      const file = join(ctx.source, "packages/core/src/extensions/memory/memory-agent-bridge/memory-tool-schema.ts");
       const src = readText(file);
       if (src === null) return unchecked(`cannot read ${file}`);
       const block = src.match(/action:\s*StringEnum\(\s*\[([\s\S]*?)\]\s*,/);
@@ -353,18 +353,22 @@ const ROWS = [
     anchor: "rules what one tool result may cost the window",
     section: "context",
     check(ctx) {
-      const settings = join(ctx.source, "packages/core/src/lib/config/braid-settings.ts");
+      const settingsDir = join(ctx.source, "packages/core/src/lib/config/braid-settings");
+      const settingsFiles = ["context-lifecycle-settings.ts", "context-offload-settings.ts"].map((name) => join(settingsDir, name));
       const capture = join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers/toolresult-capture-cap.ts");
       const replacers = ["offload.ts", "context-emergency.ts"].map((name) =>
         join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers", name),
       );
-      const sources = new Map([settings, capture, ...replacers].map((file) => [file, readText(file)]));
+      const settingsTexts = settingsFiles.map((file) => readText(file));
+      if (settingsTexts.some((text) => text === null)) return unchecked(`cannot read ${settingsFiles.map((file) => relativeTo(ctx.source, file)).join(", ")}`);
+      const settings = settingsDir;
+      const sources = new Map([[settings, settingsTexts.join("\n")], [capture, readText(capture)], ...replacers.map((file) => [file, readText(file)])]);
       const unreadable = [...sources].filter(([, src]) => src === null).map(([file]) => relativeTo(ctx.source, file));
       if (unreadable.length) return unchecked(`cannot read ${unreadable.join(", ")}`);
       const keys = ["braid.context.toolResultSizeCap", "braid.context.staleToolResultOffload", "braid.context.contextEmergencyOffload"];
       const missing = [];
       for (const key of keys) {
-        if (!sources.get(settings).includes(key)) missing.push(`${key} is not read in ${relativeTo(ctx.source, settings)}`);
+        if (!sources.get(settings).includes(key)) missing.push(`${key} is not read in ${relativeTo(ctx.source, settings)}/`);
         if (!ctx.html.includes(key)) missing.push(`the page does not name ${key}`);
       }
       // The rule sits on the line that keeps the original body when the flush
@@ -402,7 +406,7 @@ const ROWS = [
     section: "context",
     check(ctx) {
       const tool = join(ctx.source, "packages/core/src/extensions/core/run-tool/index.ts");
-      const stream = join(ctx.source, "packages/core/src/extensions/core/run-tool/run.ts");
+      const stream = join(ctx.source, "packages/core/src/extensions/core/run-tool/run-types.ts");
       const toolSrc = readText(tool);
       const streamSrc = readText(stream);
       if (toolSrc === null || streamSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, tool)} or ${relativeTo(ctx.source, stream)}`);
@@ -466,9 +470,12 @@ const ROWS = [
     anchor: "takes <span class=\"mono\">action=compact</span>",
     section: "context",
     check(ctx) {
-      const file = join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers/tools/context-compress.ts");
+      const dir = join(ctx.source, "packages/core/src/extensions/memory/context-manager/handlers/tools/context-compress");
+      const file = join(dir, "schema.ts");
+      const actionFile = join(dir, "compact-action.ts");
       const src = readText(file);
-      if (src === null) return unchecked(`cannot read ${file}`);
+      const actionSrc = readText(actionFile);
+      if (src === null || actionSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, file)} or ${relativeTo(ctx.source, actionFile)}`);
       const block = src.match(/enum:\s*\[([^\]]+)\]/);
       if (!block) return unchecked(`no action enum in ${relativeTo(ctx.source, file)}`);
       const modes = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
@@ -478,7 +485,7 @@ const ROWS = [
       for (const mode of new Set([...section.matchAll(/action=([a-z_]+)/g)].map((m) => m[1]))) {
         if (!modes.includes(mode)) missing.push(`the page prints action=${mode}, which the tool does not accept`);
       }
-      if (!/suggestion:\s*\{\s*tool:\s*"context_compress",\s*action:\s*"slide"\s*\}/.test(src)) missing.push(`${relativeTo(ctx.source, file)} no longer offers the deterministic mode at the ceiling`);
+      if (!/suggestion:\s*\{\s*tool:\s*"context_compress",\s*action:\s*"slide"\s*\}/.test(actionSrc)) missing.push(`${relativeTo(ctx.source, actionFile)} no longer offers the deterministic mode at the ceiling`);
       if (!/refuses a model-driven compaction/.test(ctx.html)) missing.push("the English paragraph does not state the refusal");
       if (!/отказывает в сжатии моделью/.test(ctx.html)) missing.push("the Russian paragraph does not state the refusal");
       if (missing.length) return moved(`${relativeTo(ctx.source, file)}: ${modes.join(", ")}, and a slide suggestion at the ceiling`, missing.join("; "));
@@ -493,7 +500,7 @@ const ROWS = [
     anchor: "one whisper envelope",
     section: "context",
     check(ctx) {
-      const file = join(ctx.source, "packages/core/src/extensions/memory/context-lifecycle/index.ts");
+      const file = join(ctx.source, "packages/core/src/extensions/memory/context-lifecycle/tick-merge.ts");
       const src = readText(file);
       if (src === null) return unchecked(`cannot read ${file}`);
       const missing = [];
@@ -514,8 +521,8 @@ const ROWS = [
     anchor: "keeps its vocabularies apart",
     section: "pool",
     check(ctx) {
-      const lib = join(ctx.source, "packages/core/src/lib/orchestrator/workers.ts");
-      const tool = join(ctx.source, "packages/core/src/extensions/orchestrator/index.ts");
+      const lib = join(ctx.source, "packages/core/src/lib/orchestrator/workers/worker-vocabulary.ts");
+      const tool = join(ctx.source, "packages/core/src/extensions/orchestrator/tool-schema.ts");
       const libSrc = readText(lib);
       const toolSrc = readText(tool);
       if (libSrc === null || toolSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, lib)} or ${relativeTo(ctx.source, tool)}`);
@@ -542,7 +549,7 @@ const ROWS = [
     anchor: "durable per-skill record",
     section: "longloop",
     check(ctx) {
-      const auto = join(ctx.source, "packages/core/src/extensions/core/skills-tool/auto-inject.ts");
+      const auto = join(ctx.source, "packages/core/src/extensions/core/skills-tool/auto-inject/adoption-stats.ts");
       const tool = join(ctx.source, "packages/core/src/extensions/core/skills-tool/index.ts");
       const paths = join(ctx.source, "packages/core/src/lib/config/braid-paths.ts");
       const autoSrc = readText(auto);
@@ -617,7 +624,7 @@ const ROWS = [
     anchor: "answers the whole catalog with each skill's reach",
     section: "skills",
     check(ctx) {
-      const file = join(ctx.source, "packages/core/src/extensions/core/skills-tool/index.ts");
+      const file = join(ctx.source, "packages/core/src/extensions/core/skills-tool/list-skills-tool.ts");
       const src = readText(file);
       if (src === null) return unchecked(`cannot read ${file}`);
       const missing = [];
@@ -644,7 +651,7 @@ const ROWS = [
     section: "longloop",
     check(ctx) {
       const ranker = join(ctx.source, "packages/core/src/extensions/core/skills-tool/ranker.ts");
-      const auto = join(ctx.source, "packages/core/src/extensions/core/skills-tool/auto-inject.ts");
+      const auto = join(ctx.source, "packages/core/src/extensions/core/skills-tool/auto-inject/handler.ts");
       const rankerSrc = readText(ranker);
       const autoSrc = readText(auto);
       if (rankerSrc === null || autoSrc === null) return unchecked(`cannot read ${relativeTo(ctx.source, ranker)} or ${relativeTo(ctx.source, auto)}`);
@@ -655,7 +662,7 @@ const ROWS = [
       for (const counter of ["ranked", "rankedCached", "rankedFailed", "lastFailure"]) {
         if (!rankerSrc.includes(counter)) missing.push(`${relativeTo(ctx.source, ranker)} no longer counts ${counter}`);
       }
-      if (!/import \{ rankSkills \} from "\.\/ranker\.js"/.test(autoSrc)) missing.push(`${relativeTo(ctx.source, auto)} no longer imports the ranker`);
+      if (!/import \{ rankSkills \} from "\.\.\/ranker\.js"/.test(autoSrc)) missing.push(`${relativeTo(ctx.source, auto)} no longer imports the ranker`);
       if (!/await rankSkills\(/.test(autoSrc)) missing.push(`${relativeTo(ctx.source, auto)} no longer asks the ranker`);
       const section = sectionHtml("longloop");
       if (!/utility model/.test(section)) missing.push("the English cell does not name the utility model");
