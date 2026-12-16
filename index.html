@@ -99,6 +99,8 @@ h1{
 h1 .line{display:block}
 h1 .dot{color:var(--accent)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.hero-aside{max-width:46ch;color:var(--ink-2);font-size:16px;line-height:1.65}
+.hero-aside p{text-wrap:pretty}
 .lead{
   font-family:var(--serif);
   font-weight:380;
@@ -106,12 +108,11 @@ h1 .dot{color:var(--accent)}
   line-height:1.38;
   letter-spacing:-.012em;
   font-optical-sizing:auto;
+  color:var(--ink);
   max-width:22ch;
-  margin-top:40px;
   text-wrap:balance;
 }
-.hero-aside{max-width:46ch;color:var(--ink-2);font-size:16px;line-height:1.65}
-.hero-aside p{text-wrap:pretty}
+.hero-aside .intro{margin-top:24px}
 .secondary-link,.text-link{
   display:inline-flex;align-items:center;gap:6px;
   min-height:44px;min-width:44px;
@@ -120,22 +121,7 @@ h1 .dot{color:var(--accent)}
 }
 .secondary-link:hover,.text-link:hover{color:var(--accent);text-decoration-color:var(--accent)}
 .secondary-link .arrow,.text-link .arrow{font-family:var(--mono);font-size:14px;text-decoration:none;display:inline-block;color:var(--accent)}
-.hero-aside .secondary-link{margin-top:4px}
-.index{margin-top:32px}
-.index-label{color:var(--ink-3);padding-bottom:8px;border-bottom:1px solid var(--rule)}
-.index li{border-bottom:1px solid var(--rule)}
-.index a{
-  display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;
-  min-height:56px;text-decoration:none;
-}
-.index .num{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.08em;color:var(--accent)}
-.index .name{
-  font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.1;
-  letter-spacing:-.012em;font-optical-sizing:auto;
-  overflow-wrap:anywhere;
-}
-.index .arrow{font-family:var(--mono);font-size:14px;color:var(--ink-3)}
-.index a:hover .name,.index a:hover .arrow{color:var(--accent)}
+.hero-aside .secondary-link{margin-top:12px}
 
 /* selected work */
 .work{border-top:1px solid var(--rule);padding-block:56px 8px}
@@ -256,7 +242,7 @@ footer{padding-block:40px 48px}
   .hero{padding-block:88px 72px}
   h1{font-size:120px}
   h2{font-size:36px}
-  .lead{font-size:30px;margin-top:48px}
+  .lead{font-size:30px}
   .work{padding-block:72px 8px}
   .project{grid-template-columns:88px minmax(0,1fr);gap:24px;padding-block:56px}
   h3.project-title{font-size:60px}
@@ -293,18 +279,11 @@ footer{padding-block:40px 48px}
       <div class="hero-main">
         <p class="eyebrow mono">Harness engineering, open source</p>
         <h1 id="page-title"><span class="line">Kifir</span><span class="line">Kifirkin<span class="dot">.</span></span></h1>
-        <p class="lead">I build coding agents, and the memory, tools, and checks around them.</p>
       </div>
       <div class="hero-aside">
-        <p>Two open-source systems: Braid, an extension suite for the pi coding agent, and a0lite-braid, the same agent rebuilt on a0lite.</p>
+        <p class="lead">I build coding agents, and the memory, tools, and checks around them.</p>
+        <p class="intro">Two open-source systems: Braid, an extension suite for the pi coding agent, and a0lite-braid, the same agent rebuilt on a0lite.</p>
         <a class="secondary-link" href="https://github.com/kifirkin">github.com/kifirkin <span class="arrow" aria-hidden="true">&#8599;</span></a>
-        <nav class="index" aria-label="Presentations">
-          <p class="index-label mono">Presentations</p>
-          <ol>
-            <li><a href="pi-braid/"><span class="num" aria-hidden="true">01</span><span class="name">Braid</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
-            <li><a href="a0lite-braid/"><span class="num" aria-hidden="true">02</span><span class="name">a0lite-braid</span><span class="arrow" aria-hidden="true">&#8594;</span></a></li>
-          </ol>
-        </nav>
       </div>
     </div>
   </section>
