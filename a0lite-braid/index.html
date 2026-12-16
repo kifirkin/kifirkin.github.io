@@ -167,7 +167,7 @@ a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
   padding:var(--s4) 0;
   font-family:var(--mono);font-size:var(--t14);line-height:1.8;
   color:var(--paper);
-  overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  overflow-x:auto;white-space:pre-wrap;overflow-wrap:normal;word-break:normal;
 }
 .plate-cmds .cmd{display:block;padding-left:var(--s4);text-indent:calc(-1 * var(--s4))}
 .plate-cmds .caret{color:var(--on-navy-accent);user-select:none;display:inline-block;width:var(--s4);text-indent:0}
@@ -296,7 +296,7 @@ a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
   background:var(--raised);border:1px solid var(--rule);border-left:4px solid var(--accent);
   padding:var(--s3) var(--s4);
   font-family:var(--mono);font-size:var(--t14);line-height:1.7;color:var(--ink);
-  max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;
 }
 .step pre .c{color:var(--ink-3)}
 .step pre .p{color:var(--accent);user-select:none}
@@ -386,7 +386,7 @@ footer{border-top:1px solid var(--rule);background:var(--canvas)}
         <p class="plate-label"><span>a session at the terminal</span><span>braid</span></p>
         <pre class="plate-cmds"><span class="cmd"><span class="caret">$</span> braid seat start --project ./app</span>
 <span class="cmd"><span class="caret">$</span> braid seat say "check the journal"</span>
-<span class="cmd"><span class="caret">$</span> braid timer set 1800 "check the deploy" --tag deploy</span>
+<span class="cmd"><span class="caret">$</span> braid timer set 1800 deploy --tag ci</span>
 <span class="cmd"><span class="caret">$</span> braid seat transcript</span></pre>
         <p class="plate-cap">a session stays running, takes messages and wakes on timers.</p>
       </aside>
@@ -416,29 +416,11 @@ footer{border-top:1px solid var(--rule);background:var(--canvas)}
       </article>
 
       <article class="part">
-        <p class="part-no">05</p>
-        <div>
-          <h3>Timers</h3>
-          <p>Wake-ups that bring the agent back at a set time, with the reason attached.</p>
-          <span class="tok">braid timer set|list|cancel|due|fire</span>
-        </div>
-      </article>
-
-      <article class="part">
         <p class="part-no">02</p>
         <div>
           <h3>Journal</h3>
           <p>A dated log of decisions and outcomes the agent can read back later.</p>
           <span class="tok">braid journal add|list|search|show|rm</span>
-        </div>
-      </article>
-
-      <article class="part">
-        <p class="part-no">06</p>
-        <div>
-          <h3>Seat</h3>
-          <p>An always-on session that stays running, takes your messages and wakes when a timer comes due.</p>
-          <span class="tok">braid seat start|run|status|stop|say|transcript</span>
         </div>
       </article>
 
@@ -452,20 +434,38 @@ footer{border-top:1px solid var(--rule);background:var(--canvas)}
       </article>
 
       <article class="part">
-        <p class="part-no">07</p>
-        <div>
-          <h3>Skills</h3>
-          <p>Procedures the agent loads when a task needs them, from research and testing to refactoring.</p>
-          <span class="tok">loaded on demand</span>
-        </div>
-      </article>
-
-      <article class="part">
         <p class="part-no">04</p>
         <div>
           <h3>Workers</h3>
           <p>Helper a0lite sessions that take a brief and work in their own branch, so long jobs run side by side.</p>
           <span class="tok">braid workers start|list|check|close</span>
+        </div>
+      </article>
+
+      <article class="part">
+        <p class="part-no">05</p>
+        <div>
+          <h3>Timers</h3>
+          <p>Wake-ups that bring the agent back at a set time, with the reason attached.</p>
+          <span class="tok">braid timer set|list|cancel|due|fire</span>
+        </div>
+      </article>
+
+      <article class="part">
+        <p class="part-no">06</p>
+        <div>
+          <h3>Seat</h3>
+          <p>An always-on session that stays running, takes your messages and wakes when a timer comes due.</p>
+          <span class="tok">braid seat start|run|status|stop|say|transcript</span>
+        </div>
+      </article>
+
+      <article class="part">
+        <p class="part-no">07</p>
+        <div>
+          <h3>Skills</h3>
+          <p>Procedures the agent loads when a task needs them, from research and testing to refactoring.</p>
+          <span class="tok">loaded on demand</span>
         </div>
       </article>
 
