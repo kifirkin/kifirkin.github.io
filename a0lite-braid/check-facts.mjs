@@ -7,7 +7,7 @@
 // and checks each one exists in the source checkout. Nothing here uses the
 // network, and nothing writes.
 //
-//   node check-facts.mjs [--file index.html] [--source ../../a0lite-braid]
+//   node check-facts.mjs [--file index.html] [--source <a0lite-braid checkout>]
 //
 // Exit 0 every name checked and holds; 1 a name moved; 2 the page or source
 // cannot be read; 3 at least one name could not be checked (e.g. permission).
@@ -21,7 +21,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 function parseArgs(argv) {
   const opts = {
     file: join(HERE, "index.html"),
-    source: resolve(process.cwd(), "../../a0lite-braid"),
+    source: resolve(HERE, "../../a0lite-braid"),
   };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
@@ -35,7 +35,7 @@ function parseArgs(argv) {
 }
 
 function usage() {
-  return "usage: node check-facts.mjs [--file index.html] [--source ../../a0lite-braid]";
+  return "usage: node check-facts.mjs [--file index.html] [--source <a0lite-braid checkout>]";
 }
 
 const opts = parseArgs(process.argv.slice(2));

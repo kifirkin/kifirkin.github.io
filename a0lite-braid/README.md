@@ -16,9 +16,9 @@ Run from this directory:
 
 ```bash
 git clone https://github.com/kifirkin/a0lite-braid.git ../../a0lite-braid   # if you have no checkout
-node check-facts.mjs                                                      # or: --file index.html --source ../../a0lite-braid
+node check-facts.mjs                                                      # or: --file index.html --source <a0lite-braid checkout>
 ```
 
-`--source` defaults to `../../a0lite-braid` (a checkout beside the site repository), `--file` to `index.html`. The run prints each name as `ok`, `MOVED` or `unchecked`, then `checked / moved / unchecked` counts.
+`--source` defaults to a sibling a0lite-braid checkout beside the site repository, `--file` to `index.html`. The run prints each name as `ok`, `MOVED` or `unchecked`, then `checked / moved / unchecked` counts.
 
 Exit codes: `0` every name checked and holds; `1` a name moved; `2` the page or source cannot be read; `3` at least one name could not be checked. A moved name outranks an unchecked one.
