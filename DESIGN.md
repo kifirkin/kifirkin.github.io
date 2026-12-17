@@ -1,7 +1,6 @@
 # Site design contract
 
-The visual decisions the three pages in this repository share. A later session
-changes the tokens here first, then the pages.
+The visual decisions the pages in this repository share.
 
 ## Register
 
@@ -51,7 +50,7 @@ The a0lite-braid presentation owns steel blue (`#1E4E8C`) and its navy band
 - **a0lite-braid** (`a0lite-braid/`): its own deck, authored by the
   a0lite-braid seat: paper, steel blue, one navy band.
 
-## Token file (read by `design_audit --design_md DESIGN.md`)
+## Token definitions
 
 ```yaml
 typography:
@@ -143,8 +142,8 @@ Write every visible sentence for a visitor meeting the work for the first time.
 A page says what the thing is and what a reader can do with it; it is not a
 work log.
 
-- No repository internals in visible copy: no file paths, module names, state
-  files, docs links, test or gate talk, "gated", "audited", or "in the open".
+- No implementation details in visible copy: no file paths, module names, state
+  files, docs links, or build talk.
 - No status apologies: no "early-stage", "expect the surface to move", "not in
   this port", or lists of what is missing. If something is missing, leave it
   out of the page.

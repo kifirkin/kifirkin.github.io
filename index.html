@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="Kifir Kifirkin (kifirkin) builds coding agents, and the memory, tools, and checks around them. Open-source work: Braid for the pi coding agent and a0lite-braid on a0lite.">
+<meta name="description" content="Alex Mironoff (kifirkin) builds coding agents, and the memory, tools, and checks around them. Open-source work: Braid for the pi coding agent and a0lite-braid on a0lite.">
 <link rel="icon" href="data:,">
-<title>Kifir Kifirkin, harness engineering</title>
+<title>Alex Mironoff, harness engineering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -122,6 +122,12 @@ h1 .dot{color:var(--accent)}
 .secondary-link:hover,.text-link:hover{color:var(--accent);text-decoration-color:var(--accent)}
 .secondary-link .arrow,.text-link .arrow{font-family:var(--mono);font-size:14px;text-decoration:none;display:inline-block;color:var(--accent)}
 .hero-aside .secondary-link{margin-top:12px}
+
+/* about */
+.about{border-top:1px solid var(--rule);padding-block:56px}
+.about-lead{max-width:46ch;margin-bottom:20px}
+.about-copy{max-width:68ch;color:var(--ink-2);font-size:16px;line-height:1.65}
+.about-copy p+p{margin-top:16px}
 
 /* selected work */
 .work{border-top:1px solid var(--rule);padding-block:56px 8px}
@@ -247,6 +253,7 @@ footer{padding-block:40px 48px}
   h2{font-size:36px}
   .lead{font-size:30px}
   .work{padding-block:72px 8px}
+  .about{padding-block:72px}
   .project{grid-template-columns:88px minmax(0,1fr);gap:24px;padding-block:56px}
   h3.project-title{font-size:60px}
   .project-links{margin-top:24px}
@@ -270,8 +277,9 @@ footer{padding-block:40px 48px}
 
 <header class="topbar">
   <div class="wrap topbar-inner">
-    <a class="brand" href="/">Kifir Kifirkin</a>
+    <a class="brand" href="/">Alex Mironoff</a>
     <nav aria-label="Primary">
+      <a href="#about">About</a>
       <a href="#work">Work</a>
       <a href="https://github.com/kifirkin">GitHub <span class="arrow" aria-hidden="true">&#8599;</span></a>
     </nav>
@@ -283,12 +291,28 @@ footer{padding-block:40px 48px}
     <div class="wrap hero-grid">
       <div class="hero-main">
         <p class="eyebrow mono">Harness engineering, open source</p>
-        <h1 id="page-title"><span class="line">Kifir</span><span class="line">Kifirkin<span class="dot">.</span></span></h1>
+        <h1 id="page-title"><span class="line">Alex</span><span class="line">Mironoff<span class="dot">.</span></span></h1>
       </div>
       <div class="hero-aside">
         <p class="lead">I build coding agents, and the memory, tools, and checks around them.</p>
         <p class="intro">Two open-source systems: Braid, an extension suite for the pi coding agent, and a0lite-braid, the same agent rebuilt on a0lite.</p>
         <a class="secondary-link" href="https://github.com/kifirkin">github.com/kifirkin <span class="arrow" aria-hidden="true">&#8599;</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="about-title">About</h2>
+        <p class="section-index mono">Software engineer, 12+ years</p>
+      </div>
+      <div class="about-body">
+        <p class="lead about-lead">I'm Alex Mironoff, a software engineer with more than twelve years in web development.</p>
+        <div class="about-copy">
+          <p>Since 2020 I have worked at PSB Bank, where I lead the department building client applications for business internet banking. Earlier I led client development for a hybrid cryptocurrency wallet at GloboGames, and built online banking frontends at Bell Integrator and E.Soft.</p>
+          <p>Today I build open-source coding agents: Braid for pi and a0lite-braid on a0lite.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -359,7 +383,7 @@ footer{padding-block:40px 48px}
 
 <footer>
   <div class="wrap footer-inner">
-    <p class="footer-name">Kifir Kifirkin</p>
+    <p class="footer-name">Alex Mironoff</p>
     <div class="footer-links">
       <a href="pi-braid/">Braid</a>
       <a href="a0lite-braid/">a0lite-braid</a>
