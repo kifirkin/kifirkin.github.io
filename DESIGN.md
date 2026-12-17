@@ -144,9 +144,7 @@ work log.
 
 - No implementation details in visible copy: no file paths, module names, state
   files, docs links, or build talk.
-- No status apologies: no "early-stage", "expect the surface to move", "not in
-  this port", or lists of what is missing. If something is missing, leave it
-  out of the page.
+- Leave out what is missing; the page is not a changelog.
 - Each sentence answers one of: what is this, what does it do for me, how do I
   start. If removing it changes nothing for a reader, remove it.
 - Links go to the presentation and the repository only.
